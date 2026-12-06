@@ -159,7 +159,7 @@ export default function Dashboard({ initial }) {
         {error ? <Empty title="Research dataset unavailable" detail={error}
           action={<button className="button subtle" onClick={() => refresh().catch(e => setError(e.message))}>Retry</button>}/> :
           row ? screens[view]() : <div className="empty" role="status">Loading research dataset…</div>}
-        <footer className="workspace-footer"><span>CreditSignal.io</span><span>Public-company research · USD unless noted</span></footer>
+        <footer className="workspace-footer"><span>CreditSignal.org</span><span>Public-company research · USD unless noted</span></footer>
       </main>
     </div>
     {modal?.type === 'account' && <AuthForm request={request} session={session} onDone={refresh} onClose={close}/>}

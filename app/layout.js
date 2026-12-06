@@ -3,7 +3,7 @@ import '@fontsource-variable/karla/wght-italic.css';
 import './style.css';
 
 export const metadata = {
-  title: { default: 'CreditSignal.io — Credit Intelligence', template: '%s — CreditSignal.io' },
+  title: { default: 'CreditSignal.org — Credit Intelligence', template: '%s — CreditSignal.org' },
   description: 'Evidence-linked credit research on Carvana and Beyond Meat.',
   manifest: '/site.webmanifest',
   icons: { icon: '/favicon.svg' },

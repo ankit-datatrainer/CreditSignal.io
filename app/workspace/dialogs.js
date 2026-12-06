@@ -153,7 +153,7 @@ export function ExportForm({ row, history, company, onClose }) {
   const fields = ['revenue','grossProfit','operatingIncome','netIncome','cash','debt','interest','operatingCashFlow','capex','freeCashFlow'];
   function exportMemo() {
     const lines = [
-      `# CreditSignal.io · ${company.name} · ${displayQuarter(row.quarter)}`,
+      `# CreditSignal.org · ${company.name} · ${displayQuarter(row.quarter)}`,
       '', `Frozen cutoff ${row.cutoff}`, `Research risk ${row.scores.combined ?? 'Unavailable'}/100 · ${row.status}`,
       `Financial-only score ${row.scores.quant ?? 'Unavailable'}/100`,
       `OpenRouter assessment ${row.run?.output.riskScore ?? 'Unavailable'}`,

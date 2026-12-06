@@ -1,6 +1,6 @@
-# CreditSignal.io
+# CreditSignal.org
 
-CreditSignal.io is a private-credit research workspace for studying how financial performance and management commentary change before a credit event. The public proof of concept covers Carvana and Beyond Meat from Q1 2021 through Q3 2026. The submitted two-company execution plan sets the release scope. The broader playbook supplies the scoring, evidence and evaluation methods.
+CreditSignal.org is a private-credit research workspace for studying how financial performance and management commentary change before a credit event. The public proof of concept covers Carvana and Beyond Meat from Q1 2021 through Q3 2026. The submitted two-company execution plan sets the release scope. The broader playbook supplies the scoring, evidence and evaluation methods.
 
 ## Run locally
 
@@ -57,7 +57,7 @@ Rebuild the snapshot with `npm run data:sec` after setting `SEC_USER_AGENT` to a
 
 ## Vercel and the domain
 
-Import the repository as a Next.js project, configure the server environment variables, build with `npm run build`, and connect `creditsignal.io` in the hosting dashboard. Use the DNS records assigned by the host and set `APP_ORIGIN=https://creditsignal.io` once the domain serves the app over HTTPS. The bundled snapshot also supports a credentials-free preview. [Vercel custom domain setup](https://vercel.com/docs/domains/working-with-domains/add-a-domain).
+Import the repository as a Next.js project, configure the server environment variables, build with `npm run build`, and connect `creditsignal.org` in the hosting dashboard. Use the DNS records assigned by the host and set `APP_ORIGIN=https://creditsignal.org` once the domain serves the app over HTTPS. The bundled snapshot also supports a credentials-free preview. [Vercel custom domain setup](https://vercel.com/docs/domains/working-with-domains/add-a-domain).
 
 ## Artwork
 

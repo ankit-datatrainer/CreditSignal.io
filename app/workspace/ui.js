@@ -40,7 +40,7 @@ export function SiteThemeButton() {
 export function Brand({ link = '/' }) {
   return <a className="brand" href={link}>
     <span className="brand-mark"><Activity size={20} strokeWidth={1.8} /></span>
-    <span>CreditSignal<span className="brand-domain">.io</span></span>
+    <span>CreditSignal<span className="brand-domain">.org</span></span>
   </a>;
 }
 

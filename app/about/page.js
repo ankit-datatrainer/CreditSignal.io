@@ -22,6 +22,6 @@ export default function About() {
         [GitCompareArrows, 'Words vs. numbers', 'Map management claims to financial measures and inspect the source passages.'],
       ].map(([Icon,title,description]) => <article className="panel" key={title}><Icon size={24}/><h3>{title}</h3><p>{description}</p></article>)}</div>
     </section>
-    <footer className="workspace-footer"><span>CreditSignal.io</span><span>Carvana and Beyond Meat</span></footer>
+    <footer className="workspace-footer"><span>CreditSignal.org</span><span>Carvana and Beyond Meat</span></footer>
   </main>;
 }
