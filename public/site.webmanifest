@@ -1,0 +1,11 @@
+{
+  "name": "CreditSignal.io",
+  "short_name": "CreditSignal",
+  "description": "Evidence-linked credit research",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#11141e",
+  "theme_color": "#11141e",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
