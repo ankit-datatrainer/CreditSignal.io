@@ -8,6 +8,7 @@ import {
 import { Brand, dateLabel, displayQuarter, Empty, ThemeButton, useTheme } from './ui';
 import { Borrower, Changes, Credit, Divergence, Evaluation, Evidence, Language, Portfolio, SourceRegistry, Stress } from './views';
 import { AuthForm, EvidenceDrawer, ExportForm, SupplementForm } from './dialogs';
+import { buildSeries } from '../../lib/engine.mjs';
 
 const links = [
   ['portfolio','Portfolio',House], ['borrower','Borrower profile',ChartNoAxesCombined], ['changes','What changed?',Activity],
@@ -88,7 +89,13 @@ export default function Dashboard({ initial }) {
     setPending(row); setStatus('');
     try {
       const result = await request('analyze', { ticker: row.ticker, quarter: row.quarter });
-      await refresh();
+      if (result.saved) await refresh();
+      else setData(previous => {
+        const records = Object.values(previous.series).flat();
+        const runs = Object.fromEntries(records.filter(q => q.run).map(q => [`${q.ticker}/${q.quarter}`, q.run]));
+        runs[`${row.ticker}/${row.quarter}`] = result.run;
+        return { ...previous, series: buildSeries(records, runs) };
+      });
       setStatus(`Analysis ${result.saved ? 'saved' : 'ready'} for ${row.ticker} ${displayQuarter(row.quarter)}.`);
     } catch (error) { setStatus(error.message); } finally { setPending(null); }
   }

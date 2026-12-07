@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { adminClient, hasDatabase, hasModel, hasWriteAccess, loadRecords, sessionClient, sessionResults, workspace } from '../../../../lib/store.js';
 import { backtest, buildSeries, experiments, scenarios, stress } from '../../../../lib/engine.mjs';
 import { companies, events, observedThrough } from '../../../../data/registry.mjs';
-import { analysisPacket, askOpenRouter, explainStress, hashPacket, promptVersion, stressPromptVersion } from '../../../../lib/openrouter.mjs';
+import { analysisPacket, askOpenRouter, explainStress, freeNemotron, hashPacket, promptVersion, stressPromptVersion } from '../../../../lib/openrouter.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,8 +11,7 @@ export const maxDuration = 90;
 
 const send = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } });
 const fail = (error, status = 400) => send({ error }, status);
-// Local previews run against the public snapshot and live only for this server process.
-const localRuns = {};
+// Bound anonymous work per runtime. The configured free model has its own provider quota.
 let localRunning = false;
 let localStarts = [];
 const key = z.object({ ticker: z.enum(Object.keys(companies)), quarter: z.string().regex(/^20\d\d-Q[1-4]$/) });
@@ -77,7 +76,9 @@ function localPreview(request) {
   const loopback = /^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i;
   const host = request.headers.get('host') || '';
   const forwarded = request.headers.get('x-forwarded-host');
-  return process.env.LOCAL_PUBLIC_AI === 'true' && !hasDatabase() && loopback.test(host) &&
+  if (hasDatabase() || process.env.OPENROUTER_MODEL !== freeNemotron) return false;
+  if (host.toLowerCase() === 'creditsignal.org') return true;
+  return process.env.LOCAL_PUBLIC_AI === 'true' && loopback.test(host) &&
     (!forwarded || forwarded.toLowerCase() === host.toLowerCase());
 }
 
@@ -100,7 +101,7 @@ export async function GET(request, { params }) {
     const access = await workspace();
     const [rows, results] = await Promise.all([loadRecords(access), sessionResults(access)]);
     const local = localPreview(request);
-    const series = buildSeries(rows, local ? localRuns : results.runs);
+    const series = buildSeries(rows, results.runs);
     if (action === 'backtest') {
       const query = new URL(request.url).searchParams;
       const ticker = query.get('ticker') || 'all';
@@ -150,7 +151,7 @@ export async function POST(request, { params }) {
     const stressRequest = action === 'stress-explanation';
     const isAnalysis = action === 'analyze' || stressRequest;
     const local = isAnalysis && localPreview(request) && Boolean(request.headers.get('origin'));
-    if (!local && !hasWriteAccess()) return fail('Analyst writes require a configured Supabase workspace.', 503);
+    if (!local && !hasWriteAccess()) return fail('This operation requires a configured Supabase workspace.', 503);
     const access = await workspace();
     if (!local && !access.user) return fail('Sign in to continue.', 401);
     if (!local && !access.researcher) return fail('This account does not have researcher access.', 403);
@@ -201,17 +202,17 @@ export async function POST(request, { params }) {
       askOpenRouter(packet, model, { publicEvidenceOnly });
     if (local) {
       localStarts = localStarts.filter(time => Date.now() - time < 3600000);
-      if (localRunning || localStarts.length >= 12) return fail('A local request is in progress or the hourly limit was reached.', 429);
+      if (localRunning || localStarts.length >= 12) return fail('An analysis is in progress or the hourly limit was reached. Try again shortly.', 429);
       localRunning = true;
       localStarts.push(Date.now());
       try {
         const id = randomUUID();
         const output = await execute();
-        if (!stressRequest) localRuns[`${ticker}/${quarter}`] = {
+        const run = {
           id, ticker, quarter, model, prompt_version: version, completed_at: new Date().toISOString(),
-          evidence_ids: [...evidenceIds], input_hash: hashPacket(packet), output,
+          evidence_ids: [...evidenceIds], output,
         };
-        return send({ id, output, saved: false }, 201);
+        return send({ id, output, ...(stressRequest ? {} : { run }), saved: false }, 201);
       } catch (error) {
         return analysisFailure(error);
       } finally {

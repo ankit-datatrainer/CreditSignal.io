@@ -210,6 +210,12 @@ export function Language({ row, history, theme, session, onEvidence, onAnalyze, 
         <div><strong>Analyzing source evidence</strong><p>{pending.ticker} · {displayQuarter(pending.quarter)}</p></div>
       </div>
     </div>}
+    {row.run && <Panel title="AI analysis result" subtitle={session.localAnalysis ? 'Available in this tab until you reload.' : row.run.model}>
+      {row.run.output.status === 'insufficient' && <p className="muted">The available evidence did not support an overall AI risk score.</p>}
+      <div className="row-list">{row.run.output.reasons.map((item, i) => <div className="line-item" key={i}>
+        <p>{item.text}</p><EvidenceLinks ids={item.evidenceIds} onEvidence={onEvidence}/>
+      </div>)}</div>
+    </Panel>}
     <div className="segments" aria-label="Communication layer">
       {Object.entries(managementKinds).map(([id, label]) => <button key={id} aria-pressed={id === kind} onClick={() => setKind(id)}>{label}</button>)}
     </div>
